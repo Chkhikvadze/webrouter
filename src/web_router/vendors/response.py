@@ -68,7 +68,7 @@ def response(prepared: Prepared, answer: httpx.Response) -> VendorResponse:
         original = httpx.HTTPStatusError(
             detail, request=httpx.Request(plan.method, ""), response=httpx.Response(answer.status_code)
         )
-        raise ProviderError(plan.vendor.vendor, detail, original=original)
+        raise ProviderError(plan.vendor.vendor, detail, original=original) from original
     data: Any = None
     text: str | None = None
     content: bytes | None = None

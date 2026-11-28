@@ -12,26 +12,29 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
+from web_router.constants_github import (
+    GITHUB_COMMENT_PAGE_SIZE,
+    GITHUB_COMMENTS_ENDPOINT,
+    GITHUB_HOST,
+    GITHUB_ISSUE_ENDPOINT,
+    GITHUB_PATH,
+    GITHUB_PROVIDER,
+    GITHUB_PULL_ENDPOINT,
+    GITHUB_README_ENDPOINT,
+    GITHUB_REPO_ENDPOINT,
+    MSG_GITHUB_COMMENTS,
+    MSG_GITHUB_README,
+    MSG_GITHUB_README_BASE64,
+    MSG_GITHUB_RESOURCE,
+    MSG_GITHUB_URL,
+)
 from web_router.exceptions import ProviderError
 from web_router.exceptions_typed import InvalidParameterError
 from web_router.vendors.types import VendorResponse
 
 GitHubKind = Literal["repository", "issue", "pull_request"]
 
-_GITHUB = "github"
-_HOST = "github.com"
-_OWNER = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})"
-_REPO = r"(?!\.{1,2}(?:/|$))[A-Za-z0-9_.-]{1,100}"
-_PATH = re.compile(
-    rf"/(?P<owner>{_OWNER})/(?P<repo>{_REPO})(?:/(?P<kind>issues|pull)/(?P<number>[1-9][0-9]{{0,9}}))?/?"
-)
-_REPO_ENDPOINT = "github.repos.get"
-_README_ENDPOINT = "github.repos.readme"
-_ISSUE_ENDPOINT = "github.issues.get"
-_PULL_ENDPOINT = "github.pulls.get"
-_COMMENTS_ENDPOINT = "github.issues.comments"
-_COMMENT_PAGE_SIZE = 100
-_URL_ERROR = "expected an HTTPS github.com repository, issue or pull request URL"
+_PATH = re.compile(GITHUB_PATH)
 
 
 class GitHubReadResponse(BaseModel):
@@ -60,17 +63,17 @@ class GitHubTarget:
     @property
     def resource_call(self) -> tuple[str, dict[str, Any]]:
         if self.kind == "repository":
-            return _REPO_ENDPOINT, {"owner": self.owner, "repo": self.repo}
+            return GITHUB_REPO_ENDPOINT, {"owner": self.owner, "repo": self.repo}
         if self.kind == "issue":
-            return _ISSUE_ENDPOINT, {"owner": self.owner, "repo": self.repo, "issue_number": self.number}
-        return _PULL_ENDPOINT, {"owner": self.owner, "repo": self.repo, "pull_number": self.number}
+            return GITHUB_ISSUE_ENDPOINT, {"owner": self.owner, "repo": self.repo, "issue_number": self.number}
+        return GITHUB_PULL_ENDPOINT, {"owner": self.owner, "repo": self.repo, "pull_number": self.number}
 
     @property
     def context_call(self) -> tuple[str, dict[str, Any]]:
         params: dict[str, Any] = {"owner": self.owner, "repo": self.repo}
         if self.kind == "repository":
-            return _README_ENDPOINT, params
-        return _COMMENTS_ENDPOINT, {**params, "issue_number": self.number, "per_page": _COMMENT_PAGE_SIZE}
+            return GITHUB_README_ENDPOINT, params
+        return GITHUB_COMMENTS_ENDPOINT, {**params, "issue_number": self.number, "per_page": GITHUB_COMMENT_PAGE_SIZE}
 
 
 def github_target(url: str) -> GitHubTarget:
@@ -78,10 +81,10 @@ def github_target(url: str) -> GitHubTarget:
     try:
         parsed = urlsplit(url)
     except ValueError as exc:
-        raise InvalidParameterError("url", _URL_ERROR) from exc
+        raise InvalidParameterError("url", MSG_GITHUB_URL) from exc
     match = _PATH.fullmatch(parsed.path)
-    if parsed.scheme != "https" or parsed.netloc.lower() != _HOST or match is None:
-        raise InvalidParameterError("url", _URL_ERROR)
+    if parsed.scheme != "https" or parsed.netloc.lower() != GITHUB_HOST or match is None:
+        raise InvalidParameterError("url", MSG_GITHUB_URL)
     owner, repo, section, number = match.groups()
     if section is None:
         return GitHubTarget(url, "repository", owner, repo, None)
@@ -99,7 +102,7 @@ def github_read_response(
 ) -> GitHubReadResponse:
     """Keep GitHub's resource and comment fields, and decode the README text."""
     if not isinstance(resource.data, dict):
-        raise ProviderError(_GITHUB, "expected a GitHub resource object")
+        raise ProviderError(GITHUB_PROVIDER, MSG_GITHUB_RESOURCE)
     result = GitHubReadResponse(url=target.url, kind=target.kind, resource=resource.data)
     if context is None:
         return result
@@ -108,7 +111,7 @@ def github_read_response(
         return result
     comments = context.data
     if not isinstance(comments, list) or not all(isinstance(comment, dict) for comment in comments):
-        raise ProviderError(_GITHUB, "expected a GitHub comment list")
+        raise ProviderError(GITHUB_PROVIDER, MSG_GITHUB_COMMENTS)
     result.comments = comments
     pagination = httpx.Response(200, headers=context.headers).links
     result.comments_truncated = "next" in pagination
@@ -118,8 +121,8 @@ def github_read_response(
 def _readme(response: VendorResponse) -> str:
     data = response.data
     if not isinstance(data, dict) or data.get("encoding") != "base64" or not isinstance(data.get("content"), str):
-        raise ProviderError(_GITHUB, "expected GitHub's base64-encoded README")
+        raise ProviderError(GITHUB_PROVIDER, MSG_GITHUB_README)
     try:
         return base64.b64decode("".join(data["content"].split()), validate=True).decode("utf-8", errors="replace")
     except (binascii.Error, ValueError) as exc:
-        raise ProviderError(_GITHUB, "GitHub returned invalid README base64", original=exc) from exc
+        raise ProviderError(GITHUB_PROVIDER, MSG_GITHUB_README_BASE64, original=exc) from exc
