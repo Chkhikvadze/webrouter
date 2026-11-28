@@ -109,3 +109,14 @@ def test_download_does_not_inherit_an_unrelated_application_handle() -> None:
         assert win32event.WaitForSingleObject(event, 0) == win32event.WAIT_TIMEOUT
     finally:
         event.Close()
+
+
+def test_independent_download_job_cannot_keep_another_helpers_alive(tmp_path: Path) -> None:
+    from web_router.providers.youtube_windows import WindowsDownload
+
+    other = WindowsDownload()
+    try:
+        assert run_captions(command(tmp_path, wait=False), 2).returncode == 0
+        assert_helper_stopped(tmp_path)
+    finally:
+        other.close()

@@ -7,6 +7,7 @@ import subprocess
 from tempfile import TemporaryFile
 from threading import Lock
 from typing import Any, BinaryIO
+from uuid import uuid4
 
 import win32api
 import win32event
@@ -14,7 +15,11 @@ import win32job
 import win32process
 
 from web_router.constants import MS_PER_SECOND
-from web_router.constants_youtube_captions import CAPTIONS_WINDOWS_TICK_MS, MSG_CAPTIONS_CANCELLED
+from web_router.constants_youtube_captions import (
+    CAPTIONS_WINDOWS_TICK_MS,
+    MSG_CAPTIONS_CANCELLED,
+    MSG_CAPTIONS_JOB_NAME,
+)
 from web_router.providers.youtube_windows_launch import launch_suspended
 
 
@@ -23,7 +28,7 @@ class WindowsDownload:
 
     def __init__(self) -> None:
         self._lock = Lock()
-        self._job: Any = win32job.CreateJobObject(None, None)
+        self._job: Any = win32job.CreateJobObject(None, MSG_CAPTIONS_JOB_NAME.format(id=uuid4().hex))
         try:
             limits = win32job.QueryInformationJobObject(self._job, win32job.JobObjectExtendedLimitInformation)
             limits["BasicLimitInformation"]["LimitFlags"] |= win32job.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE

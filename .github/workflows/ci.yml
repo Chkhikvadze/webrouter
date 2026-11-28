@@ -96,6 +96,7 @@ jobs:
               ("kill-on-close", "youtube_windows.py", "win32job.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE", "0", "success"),
               ("job-assignment", "youtube_windows.py", "win32job.AssignProcessToJobObject(self._job, process)", "pass", "success"),
               ("async-cancel", "youtube_process.py", "download.close()", "pass", "cancellation"),
+              ("job-isolation", "youtube_windows.py", "MSG_CAPTIONS_JOB_NAME.format(id=uuid4().hex)", "'webrouter-captions-shared'", "independent"),
               ("handle-allowlist", "youtube_windows_launch.py", "flags = win32con.CREATE_SUSPENDED | win32con.CREATE_NO_WINDOW | CAPTIONS_WINDOWS_EXTENDED_STARTUP", "startup.startup.cb = ctypes.sizeof(_Startup)\n        flags = win32con.CREATE_SUSPENDED | win32con.CREATE_NO_WINDOW", "unrelated"),
           ]
           for name, filename, old, new, selected in cases:
