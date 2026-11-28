@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,7 +35,7 @@ language = re.sub(r"[^a-zA-Z-]", "", args[args.index("--sub-langs") + 1])
 output = args[args.index("-o") + 1].replace("%(ext)s", language + ".json3")
 events = [
     {"segs": [{"utf8": "hello "}, {"utf8": "world"}], "tStartMs": 1000},
-    {"segs": [{"utf8": "hello world"}, {"utf8": "\\nnext line"}]},
+    {"segs": [{"utf8": "hello world"}, {"utf8": "\\nnext line"}], "tStartMs": 2000},
     {"wWinId": 1},
 ]
 pathlib.Path(output).write_text(json.dumps({"events": events}), encoding="utf-8")
@@ -57,7 +58,12 @@ def test_captions_via_router(downloader: None) -> None:
     with WebRouter() as router:
         response = router.extract(VIDEO, provider="youtube-captions", provider_options={"language": "pt-BR"})
     doc = response.documents[0]
-    assert (doc.url, doc.title, doc.format, doc.content) == (VIDEO, "Example video", "text", "hello world\nnext line")
+    assert (doc.url, doc.title, doc.format, doc.content) == (
+        VIDEO,
+        "Example video",
+        "text",
+        "hello world\nhello world\nnext line",
+    )
     assert doc.extra == {"language": "pt-BR"}
     assert response.raw[0]["events"][0]["tStartMs"] == 1000
 
@@ -90,3 +96,35 @@ def test_missing_executable_reports_setup(tmp_path: Path, monkeypatch: pytest.Mo
     assert "youtube-captions" not in configured_extract_providers()
     with WebRouter() as router, pytest.raises(ConfigurationError, match="Install yt-dlp"):
         router.extract(VIDEO, provider="youtube-captions")
+
+
+def test_generic_live_page_tests_do_not_send_other_sites_to_youtube() -> None:
+    collected = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "tests/test_integration_surface.py",
+            "--collect-only",
+            "-q",
+            "-k",
+            "youtube-captions",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert collected.returncode == 5, collected.stdout + collected.stderr
+
+
+async def test_async_downloader_timeout_keeps_its_normalized_kind(monkeypatch: pytest.MonkeyPatch) -> None:
+    from unittest.mock import AsyncMock
+
+    failure = subprocess.TimeoutExpired(["yt-dlp"], 30)
+    monkeypatch.setattr("web_router.providers.youtube_captions.shutil.which", lambda _: "yt-dlp")
+    monkeypatch.setattr("web_router.providers.youtube_captions.arun_captions", AsyncMock(side_effect=failure))
+    async with AsyncWebRouter() as router:
+        with pytest.raises(ProviderError) as caught:
+            await router.extract(VIDEO, provider="youtube-captions")
+    assert caught.value.kind == "timeout"
+    assert caught.value.__cause__ is failure

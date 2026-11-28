@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
-import contextlib
 import json
 import re
 import shutil
@@ -43,6 +41,7 @@ from web_router.constants_youtube_captions import (
 from web_router.exceptions import ConfigurationError, DeadlineExceededError, ProviderError, UnsupportedParameterError
 from web_router.providers._deadline import current_deadline
 from web_router.providers.base import ExtractProvider
+from web_router.providers.youtube_process import arun_captions, run_captions
 from web_router.types import (
     EXTRACT_FORMAT_ONLY,
     ExtractedDocument,
@@ -77,7 +76,7 @@ class YouTubeCaptionsExtractProvider(ExtractProvider):
             command, track, language = self._command(request, urls[0], Path(directory))
             wait = _wait()
             try:
-                done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, timeout=wait)
+                done = run_captions(command, wait)
             except subprocess.TimeoutExpired as exc:
                 raise self._timeout(wait, exc) from exc
             return self._response(urls[0], track, language, done.returncode, done.stdout, done.stderr)
@@ -86,19 +85,11 @@ class YouTubeCaptionsExtractProvider(ExtractProvider):
         with TemporaryDirectory() as directory:
             command, track, language = self._command(request, urls[0], Path(directory))
             wait = _wait()
-            process = await asyncio.create_subprocess_exec(
-                *command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-            )
             try:
-                stdout, stderr = await asyncio.wait_for(process.communicate(), wait)
-            except TimeoutError as exc:
+                done = await arun_captions(command, wait)
+            except (TimeoutError, subprocess.TimeoutExpired) as exc:
                 raise self._timeout(wait, exc) from exc
-            finally:
-                if process.returncode is None:
-                    with contextlib.suppress(ProcessLookupError):
-                        process.kill()
-                    await process.wait()
-            return self._response(urls[0], track, language, process.returncode, stdout, stderr)
+            return self._response(urls[0], track, language, done.returncode, done.stdout, done.stderr)
 
     def _command(self, request: ExtractRequest, url: str, directory: Path) -> tuple[list[str], Path, str]:
         video_id = _video_id(url)
@@ -195,10 +186,7 @@ def _caption_text(payload: Any) -> str:
         if not isinstance(event, dict) or not isinstance(segments := event.get("segs"), list):
             continue
         text = "".join(segment.get("utf8", "") for segment in segments if isinstance(segment, dict))
-        for line in text.splitlines():
-            line = line.strip()
-            if line and (not lines or lines[-1] != line):
-                lines.append(line)
+        lines.extend(line for line in map(str.strip, text.splitlines()) if line)
     return "\n".join(lines)
 
 

@@ -63,8 +63,8 @@ class Provider(str, Enum):
     The built-in names are discoverable in editors. Every provider argument also accepts a string, including
     names registered with :func:`web_router.register_provider`.
 
-    Not every name serves every method: ``oxylabs``, ``brightdata``, ``firecrawl``, ``jina`` and ``obscura`` only
-    extract, and most search backends do not extract. ``steel``, ``browserbase``, ``hyperbrowser``, ``anchor``,
+    ``oxylabs``, ``brightdata``, ``firecrawl``, ``jina``, ``obscura`` and ``youtube-captions`` only extract.
+    Most search backends do not extract. ``steel``, ``browserbase``, ``hyperbrowser``, ``anchor``,
     ``kernel`` and ``local`` only open browser sessions, ``browser-use`` and ``skyvern`` only run browse tasks, and
     ``apify`` only runs live data. :func:`web_router.available_providers` and its per-method counterparts list each
     method's own set. ``auto`` tries its backends in turn for every method; ``max`` races them all, for extract alone.

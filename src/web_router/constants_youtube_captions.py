@@ -46,3 +46,8 @@ MSG_CAPTIONS_SIZE = "the caption track exceeds the maximum size of {size} bytes"
 MSG_CAPTIONS_INVALID = "yt-dlp returned invalid JSON3 captions"
 MSG_CAPTIONS_FAILED = "yt-dlp failed to fetch captions: {detail}"
 MSG_CAPTIONS_TIMEOUT = "yt-dlp did not finish within {seconds:g}s"
+
+CAPTIONS_WINDOWS_TICK_MS = 1
+MSG_CAPTIONS_CANCELLED = "caption download cancelled before launch"
+CAPTIONS_WINDOWS_HANDLE_LIST = 0x00020002
+CAPTIONS_WINDOWS_EXTENDED_STARTUP = 0x00080000
