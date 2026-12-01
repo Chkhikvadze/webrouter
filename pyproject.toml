@@ -63,9 +63,10 @@ dependencies = [
 # than an install-time one.
 #
 # Method SDKs are in core; most method extras remain aliases for existing install lines.
-# `extract` adds Windows process ownership for the opt-in caption downloader.
+# `extract` adds Windows process ownership for the opt-in caption downloader, and
+# LiteParse, which parses document URLs locally before the `auto` chain.
 search = []
-extract = ["pywin32>=311 ; sys_platform == 'win32'"]
+extract = ["pywin32>=311 ; sys_platform == 'win32'", "liteparse>=2.19"]
 research = []
 answer = []
 # Page actions on an open browser session -- goto, snapshot, click and the rest

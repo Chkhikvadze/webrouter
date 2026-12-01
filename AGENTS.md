@@ -14,7 +14,8 @@ tries the backends you hold keys for and falls back to the keyless ones.
 
 **`extract`** — page contents for a URL you already have: Nimble, Tavily, Exa,
 Firecrawl, Linkup, Oxylabs, Bright Data, WebIQ, Keenable, DeepSeek, Browserbase, SpecStream, Apify,
-the keyless Jina Reader, the opt-in `obscura` (a headless browser binary run on this
+the keyless Jina Reader, LiteParse (documents, parsed locally), LlamaParse
+(documents), the opt-in `obscura` (a headless browser binary run on this
 machine, in no `auto` chain), `auto` again, and `max`, which sends the request to
 every member `auto` would try at once and returns the first document back -- the
 fastest answer any backend can give, at one fetch per member, so never the
@@ -519,6 +520,8 @@ src/web_router/
     ├── oxylabs_web_api_extract.py  extract on a Web API key alone — Bearer, `/v1/scrape`
     ├── brightdata.py   extract, via httpx — needs a zone beside its token
     ├── jina.py         extract, keyless — Jina Reader
+    ├── liteparse.py    extract, keyless — downloads a document, parses it locally
+    ├── llamaparse.py   extract, via httpx — a LlamaCloud parse job, polled until it ends
     ├── obscura.py      extract, keyless — runs a local `obscura fetch` per URL
     ├── steel.py        browser, via httpx — the CDP URL carries the key
     ├── browserbase.py  browser + browse + extract, via httpx — Sessions, Agents
@@ -1663,7 +1666,7 @@ not a secret either and comes from the real environment only, since no file can
 set it. `ENV_BY_PROVIDER`, `EXTRACT_ENV_BY_PROVIDER`,
 `RESEARCH_ENV_BY_PROVIDER`, `ANSWER_ENV_BY_PROVIDER`, `BROWSER_ENV_BY_PROVIDER` and
 `BROWSE_ENV_BY_PROVIDER` in `constants.py` are the machine-readable versions.
-`auto`, `max`, `you-mcp`, `exa-mcp`, `parallel-mcp`, `jina`, `obscura` and `local` need none, and
+`auto`, `max`, `you-mcp`, `exa-mcp`, `parallel-mcp`, `jina`, `liteparse`, `obscura` and `local` need none, and
 Nimble, Tavily, Firecrawl and Keenable run keyless with `allow_keyless`, as `auto` uses them. `OPENAI_API_KEY` and
 `ANTHROPIC_API_KEY` are the two library keys that are not a provider's: each is
 read only by its judge behind `evaluate()` (the `evals` extra) —
