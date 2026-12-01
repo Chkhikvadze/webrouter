@@ -27,12 +27,22 @@ reference.
 The one prerequisite is [uv](https://docs.astral.sh/uv/getting-started/installation/).
 There is nothing to clone and no key to add: `uvx` fetches the server from PyPI
 and runs it, and the default `auto` chain falls back to backends that need no
-key. Pick your client:
+key.
+
+Every line passes `--python ">=3.11"`, which makes uv use Python 3.11 or later,
+downloading one if your default is older (unless Python downloads are turned
+off in your uv settings). Keep the quotes: without them the shell reads `>=` as
+a redirect. If a line copied from elsewhere fails with `the current Python
+version (3.9.6) does not satisfy Python>=3.11`, add `--python ">=3.11"` before
+`--from` (or `"--python", ">=3.11"` at the start of `args`), then run
+`uv cache clean webrouter`.
+
+Pick your client:
 
 <Tabs>
   <Tab title="Claude Code">
     ```bash
-    claude mcp add --scope user web-router -- uvx --from "webrouter[mcp]" web-router-mcp
+    claude mcp add --scope user web-router -- uvx --python ">=3.11" --from "webrouter[mcp]" web-router-mcp
     ```
 
     `--scope user` makes it available in every project. Leave it out to add it
@@ -40,7 +50,7 @@ key. Pick your client:
   </Tab>
   <Tab title="Codex">
     ```bash
-    codex mcp add web-router -- uvx --from "webrouter[mcp]" web-router-mcp
+    codex mcp add web-router -- uvx --python ">=3.11" --from "webrouter[mcp]" web-router-mcp
     ```
 
     Or add it to `~/.codex/config.toml` by hand:
@@ -48,7 +58,7 @@ key. Pick your client:
     ```toml
     [mcp_servers.web-router]
     command = "uvx"
-    args = ["--from", "webrouter[mcp]", "web-router-mcp"]
+    args = ["--python", ">=3.11", "--from", "webrouter[mcp]", "web-router-mcp"]
     ```
   </Tab>
   <Tab title="Cursor, Claude Desktop and others">
@@ -61,7 +71,7 @@ key. Pick your client:
       "mcpServers": {
         "web-router": {
           "command": "uvx",
-          "args": ["--from", "webrouter[mcp]", "web-router-mcp"]
+          "args": ["--python", ">=3.11", "--from", "webrouter[mcp]", "web-router-mcp"]
         }
       }
     }
@@ -163,7 +173,7 @@ than silently skipped. With no file anywhere the server starts keyless.
 To use a `.env` you already keep elsewhere, name it in `WEB_ROUTER_ENV_FILE`:
 
 ```bash
-claude mcp add --scope user web-router -e WEB_ROUTER_ENV_FILE="$HOME/work/.env" -- uvx --from "webrouter[mcp]" web-router-mcp
+claude mcp add --scope user web-router -e WEB_ROUTER_ENV_FILE="$HOME/work/.env" -- uvx --python ">=3.11" --from "webrouter[mcp]" web-router-mcp
 ```
 
 For a client configured by file, the variable goes in the block's `env`:
