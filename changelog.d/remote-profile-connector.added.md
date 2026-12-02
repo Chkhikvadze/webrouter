@@ -1,0 +1,1 @@
+Add a separate opt-in authenticated Streamable HTTP connector example with a host-owned local browser profile, a harmless ping, fixed account/group bindings, read-only defaults, and gated fixture-chat sends.

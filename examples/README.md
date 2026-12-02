@@ -71,3 +71,8 @@ uv run --env-file .env python examples/main.py
 
 Anything that needs a key skips or reports itself rather than failing, so a
 partial set of credentials still gives you a useful run.
+
+[The remote profile connector](remote_profile_connector/README.md) is a separate,
+opt-in Streamable HTTP example with OAuth resource-server verification, a harmless
+ping, and a fixture chat bound to a host-owned browser profile. It exposes no
+generic browser controls and does not enable saved profiles on WebRouter's HTTP server.

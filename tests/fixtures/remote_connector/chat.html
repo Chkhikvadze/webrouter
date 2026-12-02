@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>Synthetic chat fixture</title>
+<main data-connector-account="fixture-account" data-linked="false">
+  <section data-group-id="fixture-group"><p data-message>synthetic hello</p>
+    <textarea data-compose></textarea><button data-send>Send fixture text</button>
+  </section>
+</main>
+<script>
+async function database(write = false) {
+  const db = await new Promise((resolve, reject) => {
+    const request = indexedDB.open('fixture-login', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('state');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction('state', write ? 'readwrite' : 'readonly');
+      const store = tx.objectStore('state');
+      const request = write ? store.put('linked', 'login') : store.get('login');
+      tx.oncomplete = () => resolve(request.result);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally { db.close(); }
+}
+async function seed() {
+  document.cookie = 'fixture_login=linked; SameSite=Strict; Path=/; Max-Age=3600';
+  await database(true);
+}
+(async () => {
+  const root = document.querySelector('main');
+  if (window.READY_DELAY) await new Promise(resolve => setTimeout(resolve, window.READY_DELAY));
+  root.dataset.linked = String(!window.REVOKED && document.cookie.includes('fixture_login=linked')
+    && await database() === 'linked');
+  root.dataset.connectorAccount = window.WRONG_ACCOUNT ? 'other' : 'fixture-account';
+  const section = document.querySelector('section');
+  const outbox = JSON.parse(localStorage.getItem('outbox') || '[]');
+  for (const text of outbox) {
+    const message = document.createElement('p');
+    message.dataset.message = '';
+    message.textContent = text;
+    section.append(message);
+  }
+  root.dataset.ready = 'true';
+  document.querySelector('button').onclick = () => {
+    outbox.push(document.querySelector('textarea').value);
+    localStorage.setItem('outbox', JSON.stringify(outbox));
+  };
+})();
+</script>
