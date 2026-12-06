@@ -119,6 +119,7 @@
             "group": "Frameworks and SDKs",
             "pages": [
               "integrations/langchain",
+              "integrations/haystack",
               "integrations/links/llamaindex",
               "integrations/links/vercel-ai-sdk",
               "integrations/links/ag2"
@@ -153,6 +154,7 @@
             "group": "Listings",
             "pages": [
               "integrations/links/glama",
+              "integrations/links/grok-build-directory",
               "integrations/links/mcp-registry",
               "integrations/links/agentic-awesome-skills"
             ]

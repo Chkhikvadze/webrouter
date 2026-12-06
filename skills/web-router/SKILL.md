@@ -19,6 +19,10 @@ for, and `search`/`extract` work with no key at all. Read the
 `web-router://capabilities` resource once to learn what is configured before
 planning around a paid method.
 
+Server not connected yet? It needs no clone and no key:
+`claude mcp add --scope user web-router -- uvx --python ">=3.11" --from "webrouter[mcp]" web-router-mcp`,
+then start a new session. Other clients, keys and HTTP: [the MCP server guide](https://docs.webrouter.net/mcp-server).
+
 Calling the Python library instead? The methods match, under these names:
 
 | MCP tool | Python |
@@ -135,7 +139,9 @@ Beside the ladder:
   over cost, never by default.
 - When a method has nothing to run on, its tool description and the
   capabilities resource's `unlock` name the variable that would add a backend.
-  If the user wants to add one, they put it in their `.env` themselves; then
+  Its `keyless` lists what `auto` runs with no key; a backend there needs no
+  key, and `raise_limits` names the one that would lift its limits.
+  If the user wants to add a key, they put it in their `.env` themselves; then
   call `load_env` with the path they give. Never ask for a key in the
   conversation.
 
