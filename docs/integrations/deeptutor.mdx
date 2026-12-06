@@ -22,7 +22,8 @@ Install DeepTutor 1.7.5 or later. The full web app already includes the `webrout
 python -m pip install --upgrade "deeptutor[full]>=1.7.5"
 ```
 
-DeepTutor runs on Python 3.11 to 3.14. For a first install, Docker or the desktop app, follow
+This guide was tested with DeepTutor 1.7.5, which installs WebRouter 0.17.0. Later releases may
+rename the Settings labels below. DeepTutor runs on Python 3.11 to 3.14. For a first install, Docker or the desktop app, follow
 DeepTutor's [installation guide](https://docs.deeptutor.info/get-started/). Set up a language
 model as its [provider guide](https://docs.deeptutor.info/get-started/providers/) describes, then
 start DeepTutor with `deeptutor start`.
@@ -57,8 +58,8 @@ The `deeptutor init` setup wizard also lists WebRouter among its search provider
 
 4. Review the proposed research outline, then select **Start Research**.
 
-The report cites pages from `docs.python.org` and `peps.python.org`. A Standard run makes many
-searches and takes a few minutes.
+Expect most sources to come from `docs.python.org` and `peps.python.org`. A Standard run makes
+about 20 searches and can take 15 minutes.
 
 ## Check that WebRouter served the search
 
