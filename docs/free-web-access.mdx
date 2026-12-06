@@ -20,8 +20,6 @@ from eight vendors at once.
 - **Free to start, paid when you choose.** Add a key for any vendor and the same
   code uses it first, with the free vendors still behind it as the fallback.
 
-Coming from ddgs, the scraping library? See [Compared with ddgs](/ddgs-alternative).
-
 ## Try it in a minute
 
 The one prerequisite is [uv](https://docs.astral.sh/uv/getting-started/installation/), or pip.
@@ -83,6 +81,33 @@ names the vendor that served the call, and a free call reports
 no key there is no account. With keys set, the vendors you hold keys for come
 first, so those calls bill; to try the free vendors first, see
 [Free backends first](/budgets#free-backends-first).
+
+## Coming from ddgs?
+
+If your code searches with [ddgs](https://github.com/deedy5/ddgs), switching
+takes a few lines. `router.search` returns one response whose `results` carry
+the fields of a ddgs result under other names: `href` is `url` and `body` is
+`description`. When no free vendor finds anything, `results` is empty rather
+than an error, so check it before you use the first URL.
+
+<CodeGroup>
+```python ddgs
+from ddgs import DDGS
+
+for hit in DDGS().text("sqlite wal mode", max_results=5):
+    print(hit["title"], hit["href"], hit["body"])
+```
+
+```python WebRouter
+from web_router import WebRouter
+
+with WebRouter() as router:  # no key needed
+    response = router.search("sqlite wal mode", max_results=5, timeout=20)
+
+for hit in response.results:
+    print(hit.title, hit.url, hit.description)
+```
+</CodeGroup>
 
 ## When you want more: free plans with a key
 
