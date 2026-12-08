@@ -20,7 +20,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "desearch_web.json"
 
 @pytest.fixture
 def search_page() -> dict[str, Any]:
-    """Representative page based on Desearch's documented response schema."""
+    """Two results and billing metadata recorded from a Desearch web search."""
     return json.loads(FIXTURE.read_text(encoding="utf-8"))
 
 

@@ -39,7 +39,7 @@
     "https://api.desearch.ai/pricing.json"
   ],
   "verified": {
-    "max_results": "fixture: tests/providers/test_desearch.py::test_public_router_maps_one_page_and_preserves_raw"
+    "max_results": "live: tests/providers/test_desearch.py::test_live_desearch_search"
   },
   "vendor_options": {
     "start": {
