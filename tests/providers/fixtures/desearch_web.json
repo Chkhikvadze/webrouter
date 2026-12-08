@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "title": "CREATE INDEX",
+      "link": "https://www.postgresql.org/docs/current/sql-createindex.html",
+      "snippet": "CREATE INDEX constructs an index on the specified column(s) of the specified relation.",
+      "highlights": ["CREATE INDEX constructs an index."]
+    },
+    {
+      "title": "Indexes",
+      "link": "https://www.postgresql.org/docs/current/indexes.html",
+      "snippet": "Indexes are a common way to enhance database performance."
+    }
+  ],
+  "cost_usd": 0.001,
+  "currency": "USD"
+}
